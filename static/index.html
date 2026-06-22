@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="小二期末衝刺" />
+  <meta name="theme-color" content="#f7fbff" />
+  <title>國小期末衝刺學習平台</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --paper: #fffdf8;
+      --line: #d6deea;
+      --blue: #2f6fec;
+      --green: #087f5b;
+      --red: #c43d3d;
+      --yellow: #ffd95f;
+      --aqua: #c9f2ec;
+      --peach: #ffb29d;
+      --lav: #d9d2ff;
+      --shadow: 0 16px 36px rgba(32, 44, 72, .14);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #dff3ff 0%, #fffdf8 45%, #f7fbff 100%);
+    }
+
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: center;
+      min-height: 220px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      max-width: 680px;
+      color: #3d4b63;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .classroom {
+      position: relative;
+      min-height: 214px;
+      border: 2px solid #20283b;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(#91d1ff 0 57%, #f2c982 57% 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .classroom::before {
+      content: "期末衝刺";
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      width: 140px;
+      height: 82px;
+      border: 5px solid #6c4b2e;
+      border-radius: 6px;
+      background: #226950;
+      color: #fff8cf;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .classroom::after {
+      content: "";
+      position: absolute;
+      right: 38px;
+      bottom: 34px;
+      width: 150px;
+      height: 50px;
+      background: #c9733d;
+      border: 2px solid #20283b;
+      border-radius: 6px;
+      box-shadow: 16px 48px 0 -8px #7b4b30, 104px 48px 0 -8px #7b4b30;
+    }
+
+    .kid {
+      position: absolute;
+      right: 86px;
+      bottom: 84px;
+      width: 66px;
+      height: 86px;
+    }
+
+    .kid span:nth-child(1) {
+      position: absolute;
+      inset: 0 12px 44px 12px;
+      border-radius: 50%;
+      border: 2px solid #20283b;
+      background: #ffd0a5;
+    }
+
+    .kid span:nth-child(2) {
+      position: absolute;
+      top: -3px;
+      left: 8px;
+      width: 50px;
+      height: 22px;
+      border-radius: 20px 20px 8px 8px;
+      background: #273044;
+    }
+
+    .kid span:nth-child(3) {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 0;
+      height: 48px;
+      border: 2px solid #20283b;
+      border-radius: 14px 14px 8px 8px;
+      background: var(--peach);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+
+    .grade-home {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin: 10px 0 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grade-card {
+      min-height: 82px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      padding: 8px;
+    }
+
+    .grade-card.ready { border-color: #20283b; box-shadow: inset 0 5px 0 var(--yellow); }
+    .grade-card[aria-current="true"] { background: #20283b; color: #fff; }
+    .grade-card small { color: var(--muted); font-weight: 800; }
+    .grade-card[aria-current="true"] small { color: #fff; }
+
+    .tabs, .modes, .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tabs button, .modes button, .chip, .primary, .ghost, .choice, .card-btn {
+      min-height: 48px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 0 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tabs button[aria-selected="true"], .modes button[aria-selected="true"] {
+      background: #20283b;
+      border-color: #20283b;
+      color: white;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 14px rgba(32, 44, 72, .08);
+      cursor: default;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .side, .panel, .card, .note {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .9);
+      box-shadow: var(--shadow);
+    }
+
+    .side { padding: 14px; display: grid; gap: 12px; }
+    .side h2, .card h3, .note h3 { margin: 0; font-size: 18px; }
+
+    .lesson-list { display: grid; gap: 8px; }
+
+    .lesson {
+      min-height: 76px;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .lesson[aria-current="true"] {
+      border-color: #20283b;
+      box-shadow: inset 6px 0 0 var(--yellow);
+    }
+
+    .lesson b { display: block; font-size: 16px; margin-bottom: 4px; }
+    .lesson span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .panel { overflow: hidden; min-height: 580px; }
+
+    .panel-head {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      box-shadow: inset 7px 0 0 var(--accent, var(--blue));
+    }
+
+    .panel-head h2 { margin: 0; font-size: 24px; letter-spacing: 0; }
+    .panel-head p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; }
+    .panel-body { padding: 18px; }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .55fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    .note { padding: 18px; background: var(--paper); box-shadow: none; }
+    .note ul { margin: 10px 0 0; padding-left: 24px; }
+    .note li, .note p { font-size: 17px; line-height: 1.75; }
+
+    .card { padding: 14px; box-shadow: none; display: grid; gap: 10px; align-content: start; }
+    .example { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 12px; font-weight: 800; line-height: 1.5; }
+
+    .primary { background: #20283b; border-color: #20283b; color: #fff; }
+    .ghost { background: #fff; }
+
+    .question { display: grid; gap: 14px; }
+    .prompt {
+      min-height: 150px;
+      border: 2px solid #20283b;
+      border-radius: 8px;
+      background: #fff;
+      padding: 20px;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+    }
+
+    .prompt small { color: var(--muted); font-weight: 900; }
+    .big { font-size: clamp(25px, 4vw, 40px); font-weight: 900; line-height: 1.32; word-break: break-word; }
+
+    .choices, .targets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice, .target {
+      min-height: 72px;
+      font-size: 20px;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .choice.correct, .target.done { border-color: var(--green); color: var(--green); background: #e5f8ee; }
+    .choice.wrong, .target.miss { border-color: var(--red); color: var(--red); background: #fff0f0; }
+
+    .feedback {
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f5f7fb;
+      padding: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .progress {
+      height: 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width .25s ease; }
+
+    .sprint-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .day {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 126px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .day.today { border-color: #20283b; box-shadow: inset 0 5px 0 var(--yellow); }
+    .day b { font-size: 18px; }
+    .day span { color: var(--muted); line-height: 1.45; }
+
+    .report-list { display: grid; gap: 8px; }
+    .report-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .install-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .install-steps .card { min-height: 150px; }
+
+    .subject-math { --accent: var(--blue); }
+    .subject-chinese { --accent: var(--red); }
+    .subject-english { --accent: var(--green); }
+    .subject-sprint { --accent: #7a5ce6; }
+
+    @media (max-width: 900px) {
+      .app { padding: max(14px, env(safe-area-inset-top)) 14px 18px; }
+      .hero, .layout, .grid-2, .grid-3, .install-steps { grid-template-columns: 1fr; }
+      .classroom { min-height: 180px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .grade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tabs button, .modes button { flex: 1 1 145px; }
+      .panel { min-height: auto; }
+      .side { order: 2; }
+      .panel { order: 1; }
+      .choices, .targets, .sprint-days { grid-template-columns: 1fr; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .hero p { font-size: 17px; }
+    }
+
+    @media (min-width: 901px) and (max-width: 1120px) {
+      .hero { grid-template-columns: 1fr 300px; }
+      .sprint-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <section>
+        <h1>國小期末衝刺學習平台</h1>
+        <p>給台灣國小使用的數學、國語、英文複習平台。先選年級與學期，再教學暖身、遊戲練習、模擬考；目前已完成二年級下學期與四年級下學期。</p>
+      </section>
+      <div class="classroom" aria-label="教室插圖">
+        <div class="kid"><span></span><span></span><span></span></div>
+      </div>
+    </header>
+
+    <section class="grade-home" aria-label="年級學期選擇">
+      <div class="report-row">
+        <span><b>首頁選擇</b><br>選擇孩子目前年級與學期；目前已完成 2下與 4下。</span>
+        <b id="currentGradeLabel">目前：2年級下學期</b>
+      </div>
+      <div class="grade-grid" id="gradeGrid"></div>
+    </section>
+
+    <nav class="toolbar" aria-label="平台切換">
+      <div>
+        <div class="tabs" role="tablist" aria-label="科目">
+          <button data-subject="sprint" aria-selected="true">10天衝刺</button>
+          <button data-subject="math" aria-selected="false">數學</button>
+          <button data-subject="chinese" aria-selected="false">語文</button>
+          <button data-subject="english" aria-selected="false">英文</button>
+        </div>
+        <div class="modes" role="tablist" aria-label="模式" style="margin-top:8px">
+          <button data-mode="sprint" aria-selected="true">今日任務</button>
+          <button data-mode="learn" aria-selected="false">教學</button>
+          <button data-mode="game" aria-selected="false">遊戲</button>
+          <button data-mode="exam" aria-selected="false">小考</button>
+          <button data-mode="mock" aria-selected="false">模擬大考</button>
+          <button data-mode="mistakes" aria-selected="false">錯題本</button>
+          <button data-mode="manage" aria-selected="false">題庫管理</button>
+          <button data-mode="parent" aria-selected="false">家長</button>
+        </div>
+      </div>
+      <div class="stats" aria-label="學習狀態">
+        <span class="chip">星星 <b id="stars">0</b></span>
+        <span class="chip">連答 <b id="streak">0</b></span>
+        <span class="chip">完成 <b id="doneCount">0</b></span>
+      </div>
+    </nav>
+
+    <main id="main" class="layout subject-sprint">
+      <aside class="side">
+        <h2 id="sideTitle">下下周期末衝刺</h2>
+        <div class="lesson-list" id="lessonList"></div>
+      </aside>
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="panelTitle"></h2>
+            <p id="panelSub"></p>
+          </div>
+          <button class="ghost" id="nextBtn">換一題</button>
+        </div>
+        <div class="panel-body" id="panelBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORE_KEY = "tw-g2-final-platform-v2";
+
+    let bank = {
+      math: {
+        label: "數學",
+        lessons: [
+          lesson("乘法與倍數", "2、5、10 與生活情境", [
+            "先找一份有幾個，再找共有幾份。",
+            "乘法可以看成重複加法。",
+            "生活題要圈出關鍵詞：每、幾份、共有。"
+          ], ["每袋 5 顆糖，4 袋是 5 x 4 = 20。", "10 元硬幣 7 個，就是 10 x 7 = 70。"], [
+            q("每包 5 張貼紙，4 包共有幾張？", ["9", "15", "20", "25"], "20", "5 + 5 + 5 + 5 = 20。"),
+            q("3 個盤子，每個有 2 顆蘋果，共有幾顆？", ["5", "6", "8", "12"], "6", "每份 2 顆，有 3 份，所以 2 x 3 = 6。"),
+            q("10 元硬幣有 6 個，一共是多少元？", ["16", "40", "60", "100"], "60", "10、20、30、40、50、60。"),
+            q("哪一個算式和 4 + 4 + 4 相同？", ["4 x 2", "4 x 3", "3 x 5", "4 + 3"], "4 x 3", "4 重複加了 3 次。")
+          ], "點選等於 24 的卡片", ["6 x 4", "12 + 12", "5 x 5", "20 + 4", "3 x 7", "8 x 3"], ["6 x 4", "12 + 12", "20 + 4", "8 x 3"]),
+          lesson("加減與估算", "二位數加減、驗算", [
+            "直式計算要把個位對個位、十位對十位。",
+            "加法可以用減法驗算，減法可以用加法驗算。",
+            "先估大約答案，能幫忙抓出離譜錯誤。"
+          ], ["38 + 27：個位 8+7=15，寫 5 進 1。", "72 - 46：不夠減就向十位借 1。"], [
+            q("47 + 28 = ?", ["65", "75", "85", "95"], "75", "7+8=15，4+2+1=7，所以是 75。"),
+            q("83 - 39 = ?", ["44", "46", "54", "122"], "44", "13-9=4，7-3=4。"),
+            q("哪一個最接近 29 + 31？", ["30", "40", "60", "90"], "60", "29 約 30，31 約 30，合起來約 60。"),
+            q("56 - 18 可以用哪一個驗算？", ["38 + 18", "56 + 18", "56 - 38", "18 - 56"], "38 + 18", "答案 38，加回 18 會等於 56。")
+          ], "點選答案是 50 的卡片", ["28+22", "90-40", "33+17", "64-12", "25+20", "70-20"], ["28+22", "90-40", "33+17", "70-20"]),
+          lesson("時間與鐘面", "幾點幾分、經過時間", [
+            "長針指到 3 是 15 分，指到 6 是 30 分，指到 9 是 45 分。",
+            "算經過時間可以先走到整點。",
+            "再過是往後算，以前是往前算。"
+          ], ["7:30 再過 15 分是 7:45。", "9:50 再過 10 分是 10:00。"], [
+            q("現在 7:30，再過 15 分是幾點？", ["7:15", "7:45", "8:00", "8:15"], "7:45", "30 分加 15 分是 45 分。"),
+            q("長針指到 6，表示幾分？", ["6 分", "15 分", "30 分", "60 分"], "30 分", "鐘面一圈 60 分，6 是半圈。"),
+            q("9:50 再過 10 分是幾點？", ["9:60", "10:00", "10:10", "8:50"], "10:00", "50 分再加 10 分剛好滿 60 分。"),
+            q("4:15 再過 30 分是幾點？", ["4:30", "4:45", "5:00", "5:15"], "4:45", "15 分加 30 分是 45 分。")
+          ], "點選比 3:30 晚的時間", ["3:15", "3:45", "4:00", "2:50", "5:10", "3:20"], ["3:45", "4:00", "5:10"]),
+          lesson("錢幣與找錢", "1、5、10、50 元組合", [
+            "先算大面額，再加小面額。",
+            "找錢用付的錢減掉價格。",
+            "買多樣東西，先把總價加起來。"
+          ], ["50 + 10 + 5 = 65。", "付 100 元買 72 元，找 28 元。"], [
+            q("一枝鉛筆 12 元，買 2 枝要多少元？", ["14", "20", "24", "30"], "24", "12 + 12 = 24。"),
+            q("50 元和 10 元各一個，共有多少元？", ["15", "40", "60", "100"], "60", "50 + 10 = 60。"),
+            q("買 35 元麵包，付 50 元，找多少？", ["5", "10", "15", "25"], "15", "50 - 35 = 15。"),
+            q("25 元飲料和 18 元餅乾，共多少？", ["33", "43", "53", "68"], "43", "25 + 18 = 43。")
+          ], "點選可以湊成 70 元的卡片", ["50+10+10", "50+5+5", "10x7", "100-30", "20+20+20", "50+20"], ["50+10+10", "10x7", "100-30", "50+20"]),
+          lesson("長度與容量", "公分、公尺、公升", [
+            "量長度要從 0 開始對齊。",
+            "短的東西常用公分，長的距離常用公尺。",
+            "容量題要注意單位和生活情境。"
+          ], ["鉛筆約 15 公分。", "教室長度比較適合用公尺。"], [
+            q("量橡皮擦長度最適合用哪個單位？", ["公里", "公尺", "公分", "公升"], "公分", "小物品長度常用公分。"),
+            q("教室門高約 2 什麼？", ["公分", "公尺", "公升", "公斤"], "公尺", "門的高度適合用公尺。"),
+            q("一瓶水的容量可以用什麼單位？", ["公升", "公分", "公尺", "時"], "公升", "容量用公升或毫升。"),
+            q("尺的 0 沒有對齊物品開頭，會怎樣？", ["一定正確", "可能量錯", "變比較重", "變比較快"], "可能量錯", "量長度要從 0 開始。")
+          ], "點選適合用公分的物品", ["鉛筆", "操場一圈", "橡皮擦", "書本寬", "水桶容量", "教室到校門"], ["鉛筆", "橡皮擦", "書本寬"]),
+          lesson("圖形與分類", "平面圖形、立體形體", [
+            "三角形有 3 個邊和 3 個角。",
+            "正方形四邊一樣長。",
+            "分類時要說清楚依照什麼特徵分。"
+          ], ["硬幣像圓形。", "骰子像正方體。"], [
+            q("三角形有幾個邊？", ["2", "3", "4", "5"], "3", "三角形有 3 個邊。"),
+            q("四邊一樣長、四個角的圖形是？", ["圓形", "三角形", "正方形", "梯形"], "正方形", "正方形四邊一樣長。"),
+            q("球和哪一個物品形狀最像？", ["骰子", "鉛筆盒", "籃球", "課本"], "籃球", "籃球是球體。"),
+            q("分類圖形時，哪個說法最清楚？", ["好看的放一起", "有 4 個邊的放一起", "大的都對", "紅色一定圓"], "有 4 個邊的放一起", "分類要依特徵。")
+          ], "點選四邊形", ["正方形", "三角形", "長方形", "圓形", "梯形", "球體"], ["正方形", "長方形", "梯形"])
+        ]
+      },
+      chinese: {
+        label: "語文",
+        lessons: [
+          lesson("國字與注音", "形近字、音近字、聲調", [
+            "看字先看部首，部首常提示意思。",
+            "注音要念出聲調，二聲往上、三聲先低再上。",
+            "形近字放進句子比較容易判斷。"
+          ], ["晴有日部，和太陽、天氣有關。", "請、清、情聲音像，意思不同。"], [
+            q("「晴天」的「晴」是什麼部首？", ["日", "月", "水", "心"], "日", "晴天和太陽有關，所以是日部。"),
+            q("哪一個詞語用字正確？", ["心晴很好", "天氣很晴朗", "清天白雲", "請水很甜"], "天氣很晴朗", "晴朗是天氣明亮。"),
+            q("「ㄒㄧㄤˇ」是哪一個字的讀音？", ["想", "香", "像", "箱"], "想", "第三聲是「想」。"),
+            q("哪個字和水最有關？", ["河", "晴", "跑", "想"], "河", "河有水部。")
+          ], "點選和水有關的字", ["河", "晴", "海", "跑", "洗", "想"], ["河", "海", "洗"]),
+          lesson("詞語與造句", "完整句、連接詞", [
+            "完整句通常有誰、做什麼、怎麼樣。",
+            "因為和所以要有原因和結果。",
+            "一邊一邊表示兩個動作同時進行。"
+          ], ["因為下雨，所以我帶雨傘。", "妹妹一邊唱歌，一邊整理書包。"], [
+            q("選出完整句子。", ["公園裡", "我和爸爸去公園散步。", "很開心", "一邊一邊"], "我和爸爸去公園散步。", "這句有誰和做什麼。"),
+            q("因為我早睡，所以下一句最適合？", ["我精神很好。", "雨傘很大。", "鉛筆很尖。", "書包很重。"], "我精神很好。", "早睡的結果通常是精神好。"),
+            q("「一邊...一邊...」哪一句正確？", ["我一邊吃飯一邊看書。", "一邊天空很藍。", "一邊所以開心。", "我一邊昨天。"], "我一邊吃飯一邊看書。", "兩個動作同時進行。"),
+            q("「小鳥在樹上唱歌。」缺少什麼？", ["不缺，是完整句", "一定缺顏色", "一定缺數字", "一定缺英文"], "不缺，是完整句", "有主詞小鳥和動作唱歌。")
+          ], "點選完整的句子", ["小鳥在樹上唱歌。", "今天早上", "媽媽做早餐。", "因為所以", "操場很熱鬧。", "跑得很快的"], ["小鳥在樹上唱歌。", "媽媽做早餐。", "操場很熱鬧。"]),
+          lesson("短文閱讀", "找線索、抓主旨", [
+            "先看題目問什麼，再回短文找答案。",
+            "人物、時間、地點、事情是常見線索。",
+            "主旨題要看整段主要說什麼。"
+          ], ["看到星期六早上，就是時間線索。", "整段都在寫照顧植物，主旨就是照顧植物。"], [
+            q("短文：小安每天替窗邊的豆苗澆水，豆苗越長越高。小安做了什麼？", ["餵小狗", "澆豆苗", "擦窗戶", "買鉛筆"], "澆豆苗", "短文說小安替豆苗澆水。"),
+            q("短文：放學後，姐姐先寫功課，再到操場跳繩。姐姐先做什麼？", ["跳繩", "吃飯", "寫功課", "睡覺"], "寫功課", "文中有「先寫功課」。"),
+            q("短文：大家把垃圾分類，教室變乾淨了。主要在說什麼？", ["保護整潔", "買早餐", "看電視", "畫彩虹"], "保護整潔", "垃圾分類讓教室乾淨。"),
+            q("閱讀題問「誰」，最可能要找什麼？", ["人物", "時間", "地點", "顏色"], "人物", "誰就是人物。")
+          ], "點選閱讀線索詞", ["星期一", "公園", "所以", "小華", "漂亮", "正在"], ["星期一", "公園", "小華"]),
+          lesson("標點符號", "句號、問號、逗號", [
+            "句子說完用句號。",
+            "提出問題用問號。",
+            "句子中間稍微停頓可以用逗號。"
+          ], ["你今天開心嗎？", "我喜歡吃西瓜。"], [
+            q("「你要去哪裡」後面最適合加什麼？", ["。", "？", "，", "、"], "？", "這是在問問題。"),
+            q("「我今天很開心」後面最適合加什麼？", ["。", "？", "，", "、"], "。", "句子說完用句號。"),
+            q("哪一句標點正確？", ["你吃飯了嗎？", "你吃飯了嗎。", "我喜歡？西瓜", "今天，很，熱？"], "你吃飯了嗎？", "問句用問號。"),
+            q("逗號常用在什麼時候？", ["句子中間停頓", "每個字後面", "只放標題", "英文單字後面"], "句子中間停頓", "逗號表示短暫停頓。")
+          ], "點選問句", ["你今天好嗎？", "我會自己整理。", "這是誰的書？", "天空很藍。", "要不要一起玩？", "媽媽在煮飯。"], ["你今天好嗎？", "這是誰的書？", "要不要一起玩？"]),
+          lesson("部首與字義", "用部首猜意思", [
+            "水部常和水、液體有關。",
+            "口部常和嘴巴、說話、吃有關。",
+            "木部常和樹木、植物或木製品有關。"
+          ], ["喝有口部，和嘴巴有關。", "林有木，和樹木有關。"], [
+            q("哪個字有口部？", ["喝", "河", "晴", "林"], "喝", "喝水要用嘴巴。"),
+            q("「海」的部首和什麼有關？", ["水", "火", "心情", "聲音"], "水", "海有水部。"),
+            q("哪個字有木部？", ["校", "跑", "請", "河"], "校", "校有木部。"),
+            q("看到「草」字頭，常和什麼有關？", ["植物", "金錢", "鐘面", "英文"], "植物", "草字頭常和植物有關。")
+          ], "點選有口部的字", ["吃", "喝", "唱", "海", "想", "林"], ["吃", "喝", "唱"]),
+          lesson("寫作小練習", "看圖說話、生活經驗", [
+            "先想時間、地點、人物、事情。",
+            "句子要寫完整，不只寫一個詞。",
+            "可以加入感覺，讓句子更清楚。"
+          ], ["放學後，我和同學在操場跑步。", "今天下雨，我帶著雨傘去上學。"], [
+            q("看圖寫話時，哪個問題最重要？", ["誰在做什麼", "一定要寫英文", "只寫顏色", "只寫數字"], "誰在做什麼", "人物和事情能讓句子完整。"),
+            q("哪一句比較完整？", ["公園", "小明在公園騎腳踏車。", "很大", "昨天"], "小明在公園騎腳踏車。", "有誰、地點、做什麼。"),
+            q("「我很開心」是寫什麼？", ["感覺", "時間", "地點", "數量"], "感覺", "開心是心情感覺。"),
+            q("寫生活經驗時，哪個比較好？", ["昨天我和媽媽買菜。", "漂亮漂亮漂亮", "因為所以因為", "桌子鉛筆天空"], "昨天我和媽媽買菜。", "有時間、人物和事情。")
+          ], "點選適合放進作文的完整句", ["星期天，我和爸爸去圖書館。", "很高很高", "小狗在門口等我。", "所以因為", "我把書包整理好。", "漂亮"], ["星期天，我和爸爸去圖書館。", "小狗在門口等我。", "我把書包整理好。"])
+        ]
+      },
+      english: {
+        label: "英文",
+        lessons: [
+          lesson("常見字彙", "顏色、動物、文具", [
+            "先把英文聲音和生活物品連起來。",
+            "顏色常放在名詞前面，例如 red bag。",
+            "文具題常出現在教室情境。"
+          ], ["pencil 是鉛筆，eraser 是橡皮擦。", "a blue bird 是一隻藍色的鳥。"], [
+            q("pencil 是什麼？", ["鉛筆", "書包", "桌子", "雨傘"], "鉛筆", "pencil 是鉛筆。"),
+            q("blue 是哪一種顏色？", ["紅色", "藍色", "黃色", "黑色"], "藍色", "blue 是藍色。"),
+            q("cat 是什麼動物？", ["狗", "貓", "鳥", "魚"], "貓", "cat 是貓。"),
+            q("eraser 是什麼？", ["橡皮擦", "尺", "水壺", "鞋子"], "橡皮擦", "eraser 是橡皮擦。")
+          ], "點選教室用品英文", ["pencil", "tiger", "eraser", "book", "apple", "ruler"], ["pencil", "eraser", "book", "ruler"]),
+          lesson("簡單句型", "I am、This is、I like", [
+            "I am 可以接名字、心情或身分。",
+            "This is 用來介紹眼前的人或東西。",
+            "I like 後面接喜歡的東西。"
+          ], ["I am happy. 我很開心。", "This is my bag. 這是我的書包。"], [
+            q("「我喜歡蘋果」英文怎麼說？", ["I like apples.", "I am apples.", "This is apples.", "You is apple."], "I like apples.", "I like 後面接喜歡的東西。"),
+            q("This is my book. 是什麼意思？", ["我會跑步。", "這是我的書。", "我喜歡牛奶。", "你很高。"], "這是我的書。", "This is 是「這是」。"),
+            q("I am happy. 是什麼意思？", ["我很開心。", "我有鉛筆。", "這是貓。", "我喜歡藍色。"], "我很開心。", "happy 是開心。"),
+            q("哪一句英文正確？", ["I like milk.", "I is milk.", "This my bag.", "Like I cat."], "I like milk.", "I like 後面接喜歡的東西。")
+          ], "點選正確英文句子", ["I am happy.", "This is my bag.", "I like milk.", "I is book.", "This my cat.", "Like I red."], ["I am happy.", "This is my bag.", "I like milk."]),
+          lesson("自然發音", "短母音 a/e/i/o/u", [
+            "短母音 a 常像 apple 的 a。",
+            "先聽中間的母音，再看前後子音。",
+            "cat、bag、hat 都有短 a 的聲音。"
+          ], ["cat, hat, bag 的 a 聲音相同。", "pen, red, bed 有短 e 的聲音。"], [
+            q("哪一個字有短 a 的聲音？", ["cat", "see", "blue", "bike"], "cat", "cat 的 a 是短母音 a。"),
+            q("pen 的母音是哪一個？", ["a", "e", "i", "o"], "e", "p-e-n 中間是 e。"),
+            q("哪一組聲音最像？", ["cat / hat", "cat / pen", "dog / sun", "red / map"], "cat / hat", "cat 和 hat 都有短 a。"),
+            q("map 的母音是哪一個？", ["a", "e", "i", "u"], "a", "m-a-p 中間是 a。")
+          ], "點選短 a 單字", ["cat", "bag", "pen", "hat", "red", "map"], ["cat", "bag", "hat", "map"]),
+          lesson("生活問答", "Hello、How are you、Thank you", [
+            "Hello 用來打招呼。",
+            "How are you? 是問候對方。",
+            "Thank you. 是謝謝。"
+          ], ["A: How are you? B: I am fine.", "A: Thank you. B: You are welcome."], [
+            q("Hello 是什麼意思？", ["你好", "再見", "謝謝", "對不起"], "你好", "Hello 是打招呼。"),
+            q("Thank you. 是什麼意思？", ["謝謝", "早安", "我喜歡", "這是書"], "謝謝", "Thank you 是謝謝。"),
+            q("How are you? 最適合回答？", ["I am fine.", "This is a cat.", "It is red.", "I like books."], "I am fine.", "這是問候句。"),
+            q("Goodbye 是什麼意思？", ["再見", "鉛筆", "藍色", "開心"], "再見", "Goodbye 是道別。")
+          ], "點選打招呼或禮貌用語", ["Hello", "Thank you", "Goodbye", "pencil", "cat", "Sorry"], ["Hello", "Thank you", "Goodbye", "Sorry"]),
+          lesson("數字與顏色", "one-ten、red-blue-yellow", [
+            "數字先熟 1 到 10。",
+            "顏色可以配物品一起記。",
+            "聽到題目時先抓關鍵字。"
+          ], ["three 是 3。", "yellow pencil 是黃色鉛筆。"], [
+            q("five 是幾？", ["3", "4", "5", "6"], "5", "five 是 5。"),
+            q("red 是什麼顏色？", ["紅色", "藍色", "黃色", "白色"], "紅色", "red 是紅色。"),
+            q("two + three 是幾？", ["4", "5", "6", "7"], "5", "two 是 2，three 是 3。"),
+            q("yellow 是什麼顏色？", ["黃色", "綠色", "黑色", "粉紅色"], "黃色", "yellow 是黃色。")
+          ], "點選英文數字", ["one", "red", "five", "blue", "ten", "cat"], ["one", "five", "ten"])
+        ]
+      }
+    };
+
+    const baseBank = JSON.parse(JSON.stringify(bank));
+
+    const sprintPlan = [
+      ["第 1 天", "數學乘法 + 國字注音", "先穩住基本題"],
+      ["第 2 天", "時間錢幣 + 英文字彙", "把生活題讀清楚"],
+      ["第 3 天", "語文造句 + 英文句型", "完整句和句型"],
+      ["第 4 天", "加減估算 + 閱讀", "先估再算、回文找線索"],
+      ["第 5 天", "長度容量 + 自然發音", "單位和短母音"],
+      ["第 6 天", "圖形分類 + 標點", "特徵分類、問句標點"],
+      ["第 7 天", "三科混合小考", "練切換題型"],
+      ["第 8 天", "錯題回補", "只打薄弱點"],
+      ["第 9 天", "模擬期末", "計時、少提示"],
+      ["第 10 天", "輕量複習", "保持信心、早睡"]
+    ];
+
+    const sprintPlan4Lower = [
+      ["第 1 天", "小數加減 + 國語閱讀", "小數點對齊、抓主旨"],
+      ["第 2 天", "同分母分數 + 英文活動", "分母不變、動作片語"],
+      ["第 3 天", "面積周長 + 詞語成語", "公式和語意判斷"],
+      ["第 4 天", "角度統計 + 英文時間", "角的分類、What time"],
+      ["第 5 天", "小數分數混合複習", "避免計算粗心"],
+      ["第 6 天", "國語修辭與段落", "譬喻、轉折、摘要"],
+      ["第 7 天", "英文地點與問句", "Where、Do you 句型"],
+      ["第 8 天", "三科混合小考", "切換題型速度"],
+      ["第 9 天", "模擬期末大考", "完整 45 題演練"],
+      ["第 10 天", "錯題回補與輕複習", "整理錯題、早睡"]
+    ];
+
+    const state = {
+      grade: 4,
+      semester: "lower",
+      subject: "sprint",
+      mode: "sprint",
+      lesson: 0,
+      qIndex: 0,
+      exam: [],
+      examPos: 0,
+      examResults: [],
+      examKind: "unit",
+      gameDone: new Set(),
+      questionAdmin: { subject: "", items: [], total: 0, message: "" },
+      parentAuthed: sessionStorage.getItem("tw-g2-parent-auth") === "yes",
+      adminPassword: sessionStorage.getItem("tw-g2-admin-pass") || "",
+      data: load(),
+      db: { connected: false, message: "離線題庫" }
+    };
+
+    const $ = id => document.getElementById(id);
+    const els = {
+      main: $("main"),
+      sideTitle: $("sideTitle"),
+      lessons: $("lessonList"),
+      title: $("panelTitle"),
+      sub: $("panelSub"),
+      body: $("panelBody"),
+      stars: $("stars"),
+      streak: $("streak"),
+      done: $("doneCount"),
+      next: $("nextBtn")
+    };
+    els.gradeGrid = $("gradeGrid");
+    els.currentGradeLabel = $("currentGradeLabel");
+
+    document.querySelectorAll("[data-subject]").forEach(btn => btn.addEventListener("click", () => {
+      state.subject = btn.dataset.subject;
+      state.mode = state.subject === "sprint" ? "sprint" : "learn";
+      state.lesson = 0;
+      resetRound();
+      render();
+    }));
+
+    document.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      if (state.mode === "sprint") state.subject = "sprint";
+      if (state.subject === "sprint" && !["sprint", "exam", "mock", "mistakes", "manage", "parent"].includes(state.mode)) state.subject = "math";
+      resetRound();
+      render();
+    }));
+
+    els.next.addEventListener("click", () => {
+      if (state.mode === "mock") {
+        if (!state.exam.length) {
+          state.exam = buildMockExam();
+          state.examPos = 0;
+          state.examResults = [];
+        } else {
+          state.examPos = (state.examPos + 1) % state.exam.length;
+        }
+        state.examKind = "mock";
+        renderExamFromState();
+        return;
+      }
+      const qs = currentQuestions();
+      state.qIndex = (state.qIndex + 1) % qs.length;
+      renderPanel();
+    });
+
+    function lesson(title, scope, teach, examples, questions, gameTarget, gameItems, gameAnswers) {
+      return { title, scope, teach, examples, questions, game: { target: gameTarget, items: gameItems, answers: gameAnswers } };
+    }
+
+    function q(prompt, choices, answer, explain) {
+      return { prompt, choices, answer, explain };
+    }
+
+    function emptyBank() {
+      return {
+        math: { label: "數學", lessons: [] },
+        chinese: { label: state.grade >= 3 ? "國語" : "語文", lessons: [] },
+        english: { label: "英文", lessons: [] }
+      };
+    }
+
+    function isReadyGrade(grade, semester) {
+      return (grade === 2 && semester === "lower") || (grade === 4 && semester === "lower");
+    }
+
+    function semesterText(value) {
+      return value === "upper" ? "上學期" : "下學期";
+    }
+
+    function semesterApi(value) {
+      return value === "upper" ? "upper" : "lower";
+    }
+
+    async function chooseGrade(grade, semester) {
+      state.grade = grade;
+      state.semester = semester;
+      state.subject = "sprint";
+      state.mode = isReadyGrade(grade, semester) ? "sprint" : "coming";
+      state.lesson = 0;
+      resetRound();
+      await loadServerBank();
+      render();
+    }
+
+    function renderGradeHome() {
+      els.currentGradeLabel.textContent = `目前：${state.grade}年級${semesterText(state.semester)}`;
+      els.gradeGrid.innerHTML = "";
+      for (let grade = 1; grade <= 6; grade++) {
+        ["upper", "lower"].forEach(semester => {
+          const ready = isReadyGrade(grade, semester);
+          const btn = document.createElement("button");
+          btn.className = `grade-card ${ready ? "ready" : ""}`;
+          btn.setAttribute("aria-current", grade === state.grade && semester === state.semester);
+          btn.innerHTML = `<span>${grade}年級${semester === "upper" ? "上" : "下"}</span><small>${ready ? "可使用" : "準備中"}</small>`;
+          btn.addEventListener("click", () => chooseGrade(grade, semester));
+          els.gradeGrid.appendChild(btn);
+        });
+      }
+    }
+
+    async function loadServerBank() {
+      try {
+        const res = await fetch(`/api/bank?grade=${state.grade}&semester=${semesterApi(state.semester)}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const payload = await res.json();
+        bank = state.grade === 2 && state.semester === "lower" ? JSON.parse(JSON.stringify(baseBank)) : emptyBank();
+        mergeBank(payload.subjects || {});
+        state.db = { connected: true, message: `資料庫已連線，題庫 ${payload.questionCount || "多"} 題` };
+      } catch (err) {
+        bank = state.grade === 2 && state.semester === "lower" ? JSON.parse(JSON.stringify(baseBank)) : emptyBank();
+        state.db = { connected: false, message: "目前使用離線內建題庫" };
+      }
+    }
+
+    function mergeBank(extra) {
+      Object.entries(extra).forEach(([subject, pack]) => {
+        if (!bank[subject]) bank[subject] = { label: pack.label || subject, lessons: [] };
+        (pack.lessons || []).forEach(incoming => {
+          const found = bank[subject].lessons.find(item => item.title === incoming.title);
+          if (found) {
+            const prompts = new Set(found.questions.map(item => item.prompt));
+            found.questions = [...found.questions, ...(incoming.questions || []).filter(item => !prompts.has(item.prompt))];
+            if (incoming.teach) found.teach = [...new Set([...found.teach, ...incoming.teach])];
+            if (incoming.examples) found.examples = [...new Set([...found.examples, ...incoming.examples])];
+          } else {
+            bank[subject].lessons.push({
+              title: incoming.title,
+              scope: incoming.scope || "資料庫補充題",
+              teach: incoming.teach || ["這是從資料庫載入的補充單元。"],
+              examples: incoming.examples || ["先讀題，再選出最合理的答案。"],
+              questions: incoming.questions || [],
+              game: incoming.game || {
+                target: "點選正確答案卡",
+                items: (incoming.questions || []).slice(0, 6).map(item => item.answer),
+                answers: (incoming.questions || []).slice(0, 3).map(item => item.answer)
+              }
+            });
+          }
+        });
+      });
+    }
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEY)) || freshData();
+      } catch {
+        return freshData();
+      }
+    }
+
+    function freshData() {
+      return { stars: 0, streak: 0, done: 0, attempts: 0, correct: 0, mistakes: [], sessions: [] };
+    }
+
+    function save() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.data));
+    }
+
+    async function syncAttemptToServer(record) {
+      if (!state.db.connected) return;
+      try {
+        await fetch("/api/attempt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+      } catch {
+        state.db = { connected: false, message: "資料庫暫時離線，已改存 iPad/瀏覽器" };
+      }
+    }
+
+    function allQuestions() {
+      return Object.entries(bank).flatMap(([subject, pack]) =>
+        pack.lessons.flatMap((lesson, li) => lesson.questions.map(item => ({ ...item, subject, lesson: lesson.title, lessonIndex: li })))
+      );
+    }
+
+    function currentPack() { return bank[state.subject]; }
+    function currentLesson() { return currentPack().lessons[state.lesson]; }
+    function currentQuestions() { return currentLesson().questions; }
+    function currentSprintPlan() {
+      return state.grade === 4 && state.semester === "lower" ? sprintPlan4Lower : sprintPlan;
+    }
+
+    function resetRound() {
+      state.qIndex = 0;
+      state.exam = [];
+      state.examPos = 0;
+      state.examResults = [];
+      state.examKind = "unit";
+      state.gameDone = new Set();
+    }
+
+    function render() {
+      renderGradeHome();
+      document.querySelectorAll("[data-subject]").forEach(b => b.setAttribute("aria-selected", b.dataset.subject === state.subject));
+      document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === state.mode));
+      els.main.className = `layout subject-${state.subject}`;
+      renderSide();
+      renderPanel();
+      renderStats();
+    }
+
+    function renderSide() {
+      els.lessons.innerHTML = "";
+      if (state.mode === "coming") {
+        els.sideTitle.textContent = `${state.grade}年級${semesterText(state.semester)}`;
+        els.lessons.innerHTML = "<div class='feedback'>這個年級學期正在準備中。</div>";
+        return;
+      }
+      els.sideTitle.textContent = state.subject === "sprint" ? "下下周期末衝刺" : `${currentPack().label}單元`;
+      if (state.subject === "sprint") {
+        currentSprintPlan().forEach((day, i) => {
+          const btn = document.createElement("button");
+          btn.className = "lesson";
+          btn.setAttribute("aria-current", i === state.lesson);
+          btn.innerHTML = `<b>${day[0]}</b><span>${day[1]}<br>${day[2]}</span>`;
+          btn.addEventListener("click", () => { state.lesson = i; render(); });
+          els.lessons.appendChild(btn);
+        });
+        return;
+      }
+      currentPack().lessons.forEach((lesson, i) => {
+        const btn = document.createElement("button");
+        btn.className = "lesson";
+        btn.setAttribute("aria-current", i === state.lesson);
+        btn.innerHTML = `<b>${lesson.title}</b><span>${lesson.scope}</span>`;
+        btn.addEventListener("click", () => { state.lesson = i; resetRound(); render(); });
+        els.lessons.appendChild(btn);
+      });
+    }
+
+    function renderPanel() {
+      els.next.style.display = ["game", "exam", "sprint", "mock"].includes(state.mode) ? "inline-flex" : "none";
+      if (state.mode === "coming") return renderComingSoon();
+      if (state.mode === "sprint") return renderSprint();
+      if (state.mode === "mock") return renderMockIntro();
+      if (state.mode === "mistakes") return renderMistakes();
+      if ((state.mode === "manage" || state.mode === "parent") && !state.parentAuthed) return renderParentLogin();
+      if (state.mode === "manage") return renderManage();
+      if (state.mode === "parent") return renderParent();
+      if (state.subject === "sprint") state.subject = "math";
+      const lesson = currentLesson();
+      const modeMap = { learn: "教學暖身", game: "遊戲練習", exam: "單元小考" };
+      els.title.textContent = `${currentPack().label}｜${lesson.title}`;
+      els.sub.textContent = `${modeMap[state.mode]} · ${lesson.scope}`;
+      if (state.mode === "learn") renderLearn(lesson);
+      if (state.mode === "game") renderGame(lesson);
+      if (state.mode === "exam") renderExam();
+    }
+
+    function renderComingSoon() {
+      els.title.textContent = `${state.grade}年級${semesterText(state.semester)}｜準備中`;
+      els.sub.textContent = "目前先完成 2年級下學期與 4年級下學期";
+      els.next.style.display = "none";
+      els.body.innerHTML = `
+        <section class="note">
+          <h3>這個版本還在準備</h3>
+          <p>你可以先切到 4年級下學期使用新版題庫，或回到 2年級下學期。</p>
+          <div class="grid-3" style="margin-top:12px">
+            <button class="primary" id="goG4Lower">開啟 4年級下學期</button>
+            <button class="ghost" id="goG2Lower">開啟 2年級下學期</button>
+          </div>
+        </section>
+      `;
+      $("goG4Lower").onclick = () => chooseGrade(4, "lower");
+      $("goG2Lower").onclick = () => chooseGrade(2, "lower");
+    }
+
+    function renderLearn(lesson) {
+      els.body.innerHTML = `
+        <div class="grid-2">
+          <article class="note">
+            <h3>今日重點</h3>
+            <ul>${lesson.teach.map(t => `<li>${t}</li>`).join("")}</ul>
+          </article>
+          <section class="card">
+            <h3>例題暖身</h3>
+            ${lesson.examples.map(e => `<div class="example">${e}</div>`).join("")}
+            <button class="primary" id="goGame">開始遊戲練習</button>
+            <button class="ghost" id="goExam">直接小考</button>
+          </section>
+        </div>
+      `;
+      $("goGame").onclick = () => { state.mode = "game"; resetRound(); render(); };
+      $("goExam").onclick = () => { state.mode = "exam"; resetRound(); render(); };
+    }
+
+    function renderGame(lesson) {
+      const game = lesson.game;
+      const total = game.answers.length;
+      els.body.innerHTML = `
+        <div class="grid-2">
+          <section class="note">
+            <h3>${game.target}</h3>
+            <div class="targets" style="margin-top:12px">
+              ${shuffle(game.items).map(item => `<button class="choice target" data-card="${escapeHtml(item)}">${item}</button>`).join("")}
+            </div>
+          </section>
+          <section class="card">
+            <h3>完成度</h3>
+            <div class="progress"><div class="bar" id="gameBar"></div></div>
+            <div class="feedback" id="feedback">找出所有正確卡片。</div>
+            <button class="primary" id="goExam2">進入小考</button>
+          </section>
+        </div>
+      `;
+      document.querySelectorAll("[data-card]").forEach(btn => btn.onclick = () => {
+        const value = btn.dataset.card;
+        if (game.answers.includes(value)) {
+          btn.classList.add("done");
+          state.gameDone.add(value);
+          reward(true, 1);
+          $("feedback").textContent = state.gameDone.size === total ? "全部完成，可以進入小考。" : "答對了，繼續找。";
+        } else {
+          btn.classList.add("miss");
+          reward(false);
+          $("feedback").textContent = "這張不是目標，再看一次題目。";
+        }
+        $("gameBar").style.width = `${Math.round(state.gameDone.size / total * 100)}%`;
+        renderStats();
+      });
+      $("goExam2").onclick = () => { state.mode = "exam"; resetRound(); render(); };
+    }
+
+    function renderExam(mixed = false) {
+      if (!state.exam.length) {
+        const source = mixed ? allQuestions() : currentQuestions().map(item => ({ ...item, subject: state.subject, lesson: currentLesson().title }));
+        state.exam = shuffle(source).slice(0, mixed ? 10 : Math.min(5, source.length));
+        state.examPos = 0;
+        state.examKind = mixed ? "mixed" : "unit";
+      }
+      const item = state.exam[state.examPos];
+      els.title.textContent = mixed ? "三科混合小考" : `${bank[item.subject].label}｜${item.lesson}`;
+      els.sub.textContent = `第 ${state.examPos + 1} 題 / ${state.exam.length}`;
+      renderQuestion(item, ok => {
+        state.examResults.push(ok);
+        reward(ok, ok ? 2 : 0, item);
+        setTimeout(() => {
+          if (state.examPos < state.exam.length - 1) {
+            state.examPos += 1;
+            renderExam(mixed);
+          } else {
+            showExamResult();
+          }
+        }, 760);
+      });
+    }
+
+    function renderQuestion(item, done) {
+      els.body.innerHTML = `
+        <div class="question">
+          <div class="prompt">
+            <small>${bank[item.subject]?.label || ""} ${item.lesson ? "｜" + item.lesson : ""}</small>
+            <div class="big">${item.prompt}</div>
+          </div>
+          <div class="choices">
+            ${shuffle(item.choices).map(c => `<button class="choice" data-choice="${escapeHtml(c)}">${c}</button>`).join("")}
+          </div>
+          <div class="feedback" id="feedback">選一個答案。</div>
+        </div>
+      `;
+      document.querySelectorAll("[data-choice]").forEach(btn => btn.onclick = () => {
+        const ok = btn.dataset.choice === item.answer;
+        document.querySelectorAll("[data-choice]").forEach(choice => {
+          choice.disabled = true;
+          if (choice.dataset.choice === item.answer) choice.classList.add("correct");
+        });
+        if (!ok) btn.classList.add("wrong");
+        $("feedback").textContent = ok ? `答對：${item.explain}` : `再練一下：${item.explain}`;
+        done(ok);
+        renderStats();
+      });
+    }
+
+    function showExamResult() {
+      const total = state.exam.length;
+      const correct = state.examResults.filter(Boolean).length;
+      const percent = Math.round((correct / total) * 100);
+      els.body.innerHTML = `
+        <section class="note">
+          <h3>小考結果：${correct} / ${total}（${percent} 分）</h3>
+          <p>${percent >= 80 ? "這個範圍很穩，下一輪可以提高速度。" : "先回教學看例題，再從錯題本補強。"}</p>
+          <div class="grid-3" style="margin-top:12px">
+            <button class="primary" id="retry">再考一次</button>
+            <button class="ghost" id="mistakeGo">看錯題</button>
+            <button class="ghost" id="nextLesson">下一單元</button>
+          </div>
+        </section>
+      `;
+      $("retry").onclick = () => { resetRound(); renderPanel(); };
+      $("mistakeGo").onclick = () => { state.mode = "mistakes"; render(); };
+      $("nextLesson").onclick = () => {
+        if (state.subject !== "sprint") state.lesson = (state.lesson + 1) % currentPack().lessons.length;
+        resetRound();
+        render();
+      };
+    }
+
+    function renderSprint() {
+      const plan = currentSprintPlan();
+      const day = plan[state.lesson] || plan[0];
+      els.title.textContent = `${day[0]}｜${day[1]}`;
+      els.sub.textContent = `${state.grade}年級${semesterText(state.semester)}期末衝刺版 · 每天約 20 分鐘`;
+      els.body.innerHTML = `
+        <div class="grid-2">
+          <section class="note">
+            <h3>今天怎麼練</h3>
+            <ul>
+              <li>先做 5 分鐘教學暖身，讓孩子說出解題方法。</li>
+              <li>玩 5 分鐘卡片遊戲，讓答題有節奏感。</li>
+              <li>做 10 題混合小考，錯題會自動進錯題本。</li>
+              <li>考前一天不要硬塞，改做錯題本和早睡。</li>
+            </ul>
+            <button class="primary" id="startMixed">開始今日 10 題混合小考</button>
+          </section>
+          <section class="card">
+            <h3>10 天安排</h3>
+            <div class="sprint-days">
+              ${plan.map((d, i) => `<div class="day ${i === state.lesson ? "today" : ""}"><b>${d[0]}</b><span>${d[1]}</span><span>${d[2]}</span></div>`).join("")}
+            </div>
+          </section>
+        </div>
+      `;
+      $("startMixed").onclick = () => { state.mode = "exam"; state.exam = []; renderExam(true); };
+    }
+
+    function buildMockExam() {
+      const specs = [["math", 20], ["chinese", 15], ["english", 10]];
+      return specs.flatMap(([subject, count]) => {
+        const pack = bank[subject];
+        const source = pack.lessons.flatMap(lesson =>
+          lesson.questions.map(item => ({ ...item, subject, lesson: lesson.title }))
+        );
+        return shuffle(source).slice(0, count);
+      });
+    }
+
+    function renderMockIntro() {
+      els.title.textContent = "模擬期末大考卷";
+      els.sub.textContent = "共 45 題：數學 20 題、語文 15 題、英文 10 題，從資料庫隨機抽題";
+      els.body.innerHTML = `
+        <div class="grid-2">
+          <section class="note">
+            <h3>正式考卷模式</h3>
+            <ul>
+              <li>題目會從 SQLite 題庫與內建題庫合併後隨機抽出。</li>
+              <li>每次重考都會重新抽題，適合考前完整演練。</li>
+              <li>答錯會自動進錯題本，家長頁會累積答題紀錄。</li>
+              <li>建議時間：35 到 45 分鐘，中間可休息一次。</li>
+            </ul>
+            <button class="primary" id="startMock">開始模擬期末考</button>
+          </section>
+          <section class="card">
+            <h3>考卷結構</h3>
+            <div class="report-list">
+              <div class="report-row"><span>數學</span><b>20 題</b></div>
+              <div class="report-row"><span>語文</span><b>15 題</b></div>
+              <div class="report-row"><span>英文</span><b>10 題</b></div>
+              <div class="report-row"><span>總題數</span><b>45 題</b></div>
+            </div>
+          </section>
+        </div>
+      `;
+      $("startMock").onclick = () => {
+        state.exam = buildMockExam();
+        state.examPos = 0;
+        state.examResults = [];
+        state.examKind = "mock";
+        renderExamFromState();
+      };
+    }
+
+    function renderExamFromState() {
+      const item = state.exam[state.examPos];
+      els.title.textContent = state.examKind === "mock" ? "模擬期末大考卷" : "三科混合小考";
+      els.sub.textContent = `第 ${state.examPos + 1} 題 / ${state.exam.length} · ${bank[item.subject].label}｜${item.lesson}`;
+      renderQuestion(item, ok => {
+        state.examResults.push(ok);
+        reward(ok, ok ? 2 : 0, item);
+        setTimeout(() => {
+          if (state.examPos < state.exam.length - 1) {
+            state.examPos += 1;
+            renderExamFromState();
+          } else {
+            showExamResult();
+          }
+        }, 620);
+      });
+    }
+
+    function renderMistakes() {
+      els.title.textContent = "錯題本";
+      els.sub.textContent = "答錯的題目會留在這裡，適合考前一天複習";
+      els.next.style.display = "none";
+      const mistakes = state.data.mistakes.slice(-20).reverse();
+      els.body.innerHTML = mistakes.length ? `
+        <div class="report-list">
+          ${mistakes.map((m, i) => `<div class="report-row"><span><b>${m.subject}｜${m.lesson}</b><br>${m.prompt}<br><small>正解：${m.answer}。${m.explain}</small></span><button class="ghost" data-remove="${i}">已會</button></div>`).join("")}
+        </div>
+      ` : `<section class="note"><h3>目前沒有錯題</h3><p>很乾淨。小考答錯時，題目會自動收進來。</p></section>`;
+      document.querySelectorAll("[data-remove]").forEach(btn => btn.onclick = () => {
+        const realIndex = state.data.mistakes.length - 1 - Number(btn.dataset.remove);
+        state.data.mistakes.splice(realIndex, 1);
+        save();
+        renderMistakes();
+      });
+    }
+
+    async function fetchAdminQuestions(subject = "") {
+      if (!state.db.connected) {
+        state.questionAdmin = { subject, items: [], total: 0, message: "題庫管理需要用資料庫版網址開啟。" };
+        return;
+      }
+      try {
+        const res = await fetch(`/api/questions?limit=120&grade=${state.grade}&semester=${semesterApi(state.semester)}&subject=${encodeURIComponent(subject)}`, { cache: "no-store" });
+        const payload = await res.json();
+        state.questionAdmin = {
+          subject,
+          items: payload.questions || [],
+          total: payload.total || 0,
+          message: `${state.grade}年級${semesterText(state.semester)}資料庫共有 ${payload.total || 0} 題，下方顯示最新 120 題。`
+        };
+      } catch {
+        state.questionAdmin = { subject, items: [], total: 0, message: "讀取題庫失敗，請確認 learning_server.py 正在執行。" };
+      }
+    }
+
+    function renderParentLogin() {
+      els.title.textContent = "家長登入";
+      els.sub.textContent = "題庫管理與家長檢視需要密碼，避免孩子誤改題目或清除紀錄";
+      els.next.style.display = "none";
+      els.body.innerHTML = `
+        <section class="note">
+          <h3>請輸入家長密碼</h3>
+          <p>請輸入家長密碼。登入後本分頁會保持家長模式，關掉分頁後會自動失效。</p>
+          <div class="answer-row">
+            <input id="parentPass" type="password" inputmode="numeric" autocomplete="off" placeholder="家長密碼" />
+            <button class="primary" id="parentLogin">登入</button>
+          </div>
+          <div class="feedback" id="loginFeedback">此區可管理題庫與查看紀錄。</div>
+        </section>
+      `;
+      $("parentLogin").onclick = async () => {
+        const password = $("parentPass").value;
+        let ok = false;
+        try {
+          const res = await fetch("/api/admin-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password })
+          });
+          ok = (await res.json()).ok;
+        } catch {
+          ok = false;
+        }
+        if (ok) {
+          state.parentAuthed = true;
+          state.adminPassword = password;
+          sessionStorage.setItem("tw-g2-parent-auth", "yes");
+          sessionStorage.setItem("tw-g2-admin-pass", password);
+          renderPanel();
+        } else {
+          $("loginFeedback").textContent = "密碼不正確。";
+        }
+      };
+      $("parentPass").addEventListener("keydown", event => {
+        if (event.key === "Enter") $("parentLogin").click();
+      });
+    }
+
+    async function renderManage() {
+      els.title.textContent = "題庫管理頁";
+      els.sub.textContent = "直接管理 SQLite 題庫：新增、查看、刪除題目";
+      els.next.style.display = "none";
+      if (!state.questionAdmin.items.length && !state.questionAdmin.message) await fetchAdminQuestions("");
+      const rows = state.questionAdmin.items.map(item => `
+        <div class="report-row">
+          <span>
+            <b>${item.subjectLabel}｜${item.lesson}</b><br>
+            ${item.prompt}<br>
+            <small>答案：${item.answer}｜選項：${item.choices.join("、")}</small>
+          </span>
+          <button class="ghost" data-delete-question="${item.id}">刪除</button>
+        </div>
+      `).join("");
+      els.body.innerHTML = `
+        <div class="grid-2">
+          <section class="note">
+            <h3>新增題目</h3>
+            <div class="report-list" style="margin-top:10px">
+              <label>科目
+                <select id="newSubject" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px">
+                  <option value="math">數學</option>
+                  <option value="chinese">語文</option>
+                  <option value="english">英文</option>
+                </select>
+              </label>
+              <label>單元
+                <input id="newLesson" value="家長自訂題庫" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px" />
+              </label>
+              <label>題目
+                <textarea id="newPrompt" rows="3" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+              </label>
+              <label>選項，用逗號分隔
+                <input id="newChoices" placeholder="例如：20, 25, 30, 35" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px" />
+              </label>
+              <label>正確答案
+                <input id="newAnswer" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px" />
+              </label>
+              <label>解析
+                <textarea id="newExplain" rows="2" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px">先找題目關鍵字，再選答案。</textarea>
+              </label>
+              <button class="primary" id="addQuestion">新增到資料庫</button>
+              <button class="ghost" id="parentLogoutManage">登出家長模式</button>
+              <div class="feedback" id="manageFeedback">${state.questionAdmin.message}</div>
+            </div>
+          </section>
+          <section class="card">
+            <h3>查看題庫</h3>
+            <div class="tabs" style="margin-bottom:10px">
+              <button class="ghost" data-filter-subject="">全部</button>
+              <button class="ghost" data-filter-subject="math">數學</button>
+              <button class="ghost" data-filter-subject="chinese">語文</button>
+              <button class="ghost" data-filter-subject="english">英文</button>
+            </div>
+            <div class="report-list">${rows || "<div class='feedback'>目前沒有可顯示的題目。</div>"}</div>
+          </section>
+        </div>
+      `;
+      $("addQuestion").onclick = addQuestionFromForm;
+      $("parentLogoutManage").onclick = parentLogout;
+      document.querySelectorAll("[data-filter-subject]").forEach(btn => btn.onclick = async () => {
+        await fetchAdminQuestions(btn.dataset.filterSubject);
+        renderManage();
+      });
+      document.querySelectorAll("[data-delete-question]").forEach(btn => btn.onclick = async () => {
+        await deleteQuestion(btn.dataset.deleteQuestion);
+      });
+    }
+
+    async function addQuestionFromForm() {
+      const payload = {
+        grade: state.grade,
+        semester: semesterApi(state.semester),
+        subject: $("newSubject").value,
+        lesson: $("newLesson").value.trim() || "家長自訂題庫",
+        scope: "家長自訂",
+        prompt: $("newPrompt").value.trim(),
+        choices: $("newChoices").value.split(/[,，]/).map(item => item.trim()).filter(Boolean),
+        answer: $("newAnswer").value.trim(),
+        explain: $("newExplain").value.trim() || "先找題目關鍵字，再選答案。"
+      };
+      const feedback = $("manageFeedback");
+      try {
+        const res = await fetch("/api/question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Admin-Password": state.adminPassword },
+          body: JSON.stringify(payload)
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || "新增失敗");
+        feedback.textContent = "已新增題目，正在重新載入題庫。";
+        await loadServerBank();
+        await fetchAdminQuestions(state.questionAdmin.subject);
+        renderManage();
+      } catch (err) {
+        feedback.textContent = err.message || "新增失敗";
+      }
+    }
+
+    async function deleteQuestion(id) {
+      await fetch(`/api/question?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { "X-Admin-Password": state.adminPassword }
+      });
+      await loadServerBank();
+      await fetchAdminQuestions(state.questionAdmin.subject);
+      renderManage();
+    }
+
+    function renderParent() {
+      els.title.textContent = "家長檢視與 iPad 使用";
+      els.sub.textContent = "看練習狀態，也提供給孩子使用 iPad 的方式";
+      els.next.style.display = "none";
+      const accuracy = state.data.attempts ? Math.round(state.data.correct / state.data.attempts * 100) : 0;
+      els.body.innerHTML = `
+        <div class="grid-2">
+          <section class="note">
+            <h3>目前紀錄</h3>
+            <div class="report-list" style="margin-top:10px">
+              <div class="report-row"><span>題庫狀態</span><b>${state.db.message}</b></div>
+              <div class="report-row"><span>累積答題</span><b>${state.data.attempts}</b></div>
+              <div class="report-row"><span>正確率</span><b>${accuracy}%</b></div>
+              <div class="report-row"><span>星星</span><b>${state.data.stars}</b></div>
+              <div class="report-row"><span>錯題數</span><b>${state.data.mistakes.length}</b></div>
+            </div>
+            <button class="ghost" id="resetData">清除練習紀錄</button>
+            <button class="ghost" id="parentLogout">登出家長模式</button>
+          </section>
+          <section class="note">
+            <h3>iPad 使用建議</h3>
+            <ol>
+              <li>正式使用建議放到一個網址，讓 iPad 用 Safari 開。</li>
+              <li>Safari 開啟後，按分享，再選「加入主畫面」。</li>
+              <li>孩子之後直接點主畫面圖示，就像 App 一樣使用。</li>
+            </ol>
+          </section>
+        </div>
+        <section class="note" style="margin-top:14px">
+          <h3>可選方案</h3>
+          <div class="install-steps" style="margin-top:10px">
+            <div class="card"><h3>同 Wi-Fi 快速試用</h3><p>電腦開本機伺服器，iPad 輸入電腦 IP 加連接埠。</p></div>
+            <div class="card"><h3>長期使用</h3><p>上傳到 GitHub Pages、Netlify、Vercel 或學校雲端主機。</p></div>
+            <div class="card"><h3>之後升級</h3><p>可以加登入、老師後台、孩子帳號、雲端同步與列印考卷。</p></div>
+          </div>
+        </section>
+      `;
+      $("resetData").onclick = () => {
+        state.data = freshData();
+        save();
+        render();
+      };
+      $("parentLogout").onclick = parentLogout;
+    }
+
+    function parentLogout() {
+      state.parentAuthed = false;
+      state.adminPassword = "";
+      sessionStorage.removeItem("tw-g2-parent-auth");
+      sessionStorage.removeItem("tw-g2-admin-pass");
+      renderPanel();
+    }
+
+    function reward(ok, stars = 0, item) {
+      state.data.attempts += 1;
+      if (ok) {
+        state.data.correct += 1;
+        state.data.streak += 1;
+        state.data.stars += stars + (state.data.streak >= 3 ? 1 : 0);
+      } else {
+        state.data.streak = 0;
+        if (item) {
+          state.data.mistakes.push({
+            subject: bank[item.subject].label,
+            lesson: item.lesson,
+            prompt: item.prompt,
+            answer: item.answer,
+            explain: item.explain
+          });
+        }
+      }
+      state.data.done += ok ? 1 : 0;
+      syncAttemptToServer({
+        at: new Date().toISOString(),
+        subject: item ? bank[item.subject].label : "",
+        lesson: item?.lesson || "",
+        prompt: item?.prompt || "",
+        answer: item?.answer || "",
+        correct: ok
+      });
+      let session = state.data.sessions[state.data.sessions.length - 1];
+      if (!session || session.finished) {
+        session = { at: new Date().toISOString(), answers: [] };
+        state.data.sessions.push(session);
+      }
+      session.answers.push(ok);
+      if (state.exam.length && session.answers.length >= state.exam.length) session.finished = true;
+      save();
+    }
+
+    function renderStats() {
+      els.stars.textContent = state.data.stars;
+      els.streak.textContent = state.data.streak;
+      els.done.textContent = state.data.done;
+    }
+
+    function shuffle(items) {
+      return items.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    loadServerBank().finally(render);
+  </script>
+</body>
+</html>

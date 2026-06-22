@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: elementary-learning-platform
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: elementary-learning-db
+          property: connectionString
+      - key: ADMIN_PASSWORD
+        generateValue: true
+
+databases:
+  - name: elementary-learning-db
+    plan: free
